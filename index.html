@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIMROX — Esports Telemetry & Reflex Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extras.css">
+<script>document.documentElement.className="js"</script>
+</head>
+<body>
+<div class="mesh"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<main class="max-w-[1400px] mx-auto px-4 sm:px-8 py-6">
+  <header class="flex flex-wrap items-center justify-between gap-4 mb-6 fade">
+    <div class="flex items-center gap-4">
+      <div class="glass !rounded-2xl w-12 h-12 grid place-items-center"><img src="logo.jpeg" alt="AIMROX logo" class="w-full h-full object-contain rounded-2xl"></div>
+      <div>
+        <h1 class="disp text-2xl sm:text-3xl font-bold tracking-tight">AIM<span class="mut">ROX</span></h1>
+        <div class="lbl">Esports Telemetry &amp; Reflex Lab</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3"><span class="sig"><i data-lucide="zap" class="w-3.5 h-3.5"></i>Made by Zaaym</span><span class="dot"></span><span class="lbl">Live telemetry</span><button id="mute" class="btn" title="Toggle sound"><i data-lucide="volume-2" class="w-4 h-4"></i></button><button id="lite" class="btn" title="Performance mode (lighter visuals)"><i data-lucide="gauge" class="w-4 h-4"></i></button></div>
+  </header>
+
+  <div class="grid lg:grid-cols-12 gap-5">
+    <!-- ARENA -->
+    <section class="glass flat lg:col-span-12 p-4 sm:p-5 fade">
+      <div class="flex items-center justify-between px-2 pb-3">
+        <div class="lbl flex items-center gap-2"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i>Reflex arena · live fire</div>
+        <div class="flex gap-2 text-xs"><span class="chip" id="hm">Ready</span><span class="chip" id="hp">0 / 0</span></div>
+      </div>
+      <div class="relative rounded-[22px] overflow-hidden border border-black/10 h-[clamp(460px,72vh,780px)]" style="box-shadow:inset 0 0 40px rgba(20,22,26,.06)">
+        <canvas id="arena"></canvas>
+        <div id="ov" class="absolute inset-0 grid place-items-center bg-white/65 backdrop-blur-md p-4">
+          <div class="text-center max-w-sm">
+            <div id="ovt" class="disp text-2xl font-bold mb-1">Choose your drill</div>
+            <p id="ovs" class="text-sm mut mb-5">Flick: shoot 20 targets as fast as you can. Reflex: fire the moment the screen turns dark (5 rounds). Click = shoot.</p>
+            <div id="res" class="grid grid-cols-3 gap-2 mb-5 hidden"></div>
+            <div class="flex gap-3 justify-center flex-wrap">
+              <button class="btn pri" onclick="start('flick')"><i data-lucide="target" class="w-4 h-4"></i>Flick drill</button>
+              <button class="btn pri" onclick="start('reflex')"><i data-lucide="zap" class="w-4 h-4"></i>Reflex test</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+        <div class="glass !rounded-2xl p-3 text-center"><div class="lbl">Reaction</div><div class="disp text-2xl"><span id="sr">--</span><small class="text-xs mut"> ms</small></div></div>
+        <div class="glass !rounded-2xl p-3 text-center"><div class="lbl">Best</div><div class="disp text-2xl"><span id="sb">--</span><small class="text-xs mut"> ms</small></div></div>
+        <div class="glass !rounded-2xl p-3 text-center"><div class="lbl">Flick acc.</div><div class="disp text-2xl"><span id="sa">--</span><small class="text-xs mut"> %</small></div></div>
+        <div class="glass !rounded-2xl p-3 text-center"><div class="lbl">Mouse stability</div><div class="disp text-2xl"><span id="ss">--</span><small class="text-xs mut"> %</small></div></div>
+      </div>
+    </section>
+
+    <!-- TELEMETRY -->
+    <section class="glass p-6 lg:col-span-4 fade" data-tilt>
+      <div class="lbl mb-3 flex items-center gap-2"><i data-lucide="activity" class="w-3.5 h-3.5"></i>Display telemetry</div>
+      <div class="flex items-end gap-2"><span id="hz" class="disp text-6xl font-bold">--</span><span class="text-lg mut mb-2">Hz</span></div>
+      <div class="text-xs mut mb-4">Live <span id="fps" class="ink font-medium">--</span> fps · measured with requestAnimationFrame</div>
+      <canvas id="chart" class="w-full h-32 rounded-2xl bg-white/60 border border-black/10"></canvas>
+      <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+        <div><div class="lbl">Frame</div><div id="ft" class="disp text-lg">--</div></div>
+        <div><div class="lbl">Jitter</div><div id="jt" class="disp text-lg">--</div></div>
+        <div><div class="lbl">1% low</div><div id="lw" class="disp text-lg">--</div></div>
+      </div>
+      <div class="mt-3"><div class="flex justify-between lbl mb-1"><span>Stability</span><span id="stp">--</span></div><div class="h-1.5 rounded-full bg-black/10 overflow-hidden"><div id="stb" class="h-full rounded-full" style="width:0;background:linear-gradient(90deg,#9aa3ae,#14161a);transition:width .5s"></div></div></div>
+      <div class="border-t border-black/10 mt-5 pt-4">
+        <div class="lbl mb-2 flex items-center gap-2"><i data-lucide="cpu" class="w-3.5 h-3.5"></i>GPU (WebGL)</div>
+        <div id="gpu" class="text-sm font-semibold leading-snug break-words">Detecting…</div>
+        <div class="flex gap-2 mt-2 flex-wrap"><span id="gv" class="chip">--</span><span id="gt" class="chip">--</span></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="glass p-6 lg:col-span-4 fade" data-tilt>
+      <div class="lbl mb-3 flex items-center gap-2"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Pro-config</div>
+      <div class="flex items-center justify-between">
+        <div><div id="tier" class="disp text-2xl font-bold gry">Uncalibrated</div><div id="score" class="text-xs mut">Play a drill to calibrate</div></div>
+        <div id="xh" class="w-24 h-24 rounded-2xl bg-white/70 border border-black/10 grid place-items-center"></div>
+      </div>
+      <div class="flex gap-2 my-3 items-center"><span class="lbl mr-1">Colour</span>
+        <span class="sw" style="background:#14161a" onclick="setC('#14161a')"></span><span class="sw" style="background:#16a34a" onclick="setC('#16a34a')"></span><span class="sw" style="background:#2563eb" onclick="setC('#2563eb')"></span><span class="sw" style="background:#e5484d" onclick="setC('#e5484d')"></span></div>
+      <div id="xp" class="text-[11px] mut mb-3"></div>
+      <div class="flex items-center gap-2 mb-3"><span class="lbl">Mouse DPI</span>
+        <select id="dpi" class="bg-white/70 border border-black/10 rounded-full px-3 py-1 text-xs"><option>400</option><option selected>800</option><option>1600</option></select></div>
+      <div class="space-y-2 text-sm">
+        <div class="glass !rounded-2xl p-3 flex justify-between items-center"><div><div class="lbl">Valorant</div><div class="text-xs mut" id="vs"></div></div><div class="disp text-xl" id="ve"></div></div>
+        <div class="glass !rounded-2xl p-3 flex justify-between items-center"><div><div class="lbl">CS2</div><div class="text-xs mut" id="cs"></div></div><div class="disp text-xl" id="ce"></div></div>
+      </div>
+      <div class="text-[11px] mut mt-2" id="cm"></div>
+      <div id="tips" class="text-xs mut mt-3 leading-relaxed"></div>
+    </section>
+
+    <!-- TOOLS -->
+    <section class="glass p-6 lg:col-span-4 fade">
+      <div class="lbl mb-3 flex items-center gap-2"><i data-lucide="mouse" class="w-3.5 h-3.5"></i>Mouse polling rate</div>
+      <div id="pad" class="h-24 rounded-2xl border border-dashed border-black/20 bg-white/50 grid place-items-center text-xs mut select-none cursor-crosshair text-center px-3">Press Start, then move your mouse in fast circles here</div>
+      <div class="flex items-center gap-3 mt-3"><button id="pBtn" class="btn">Start 5s test</button><span id="pRes" class="text-xs mut"></span></div>
+      <div class="border-t border-black/10 mt-5 pt-4"><div class="lbl mb-2 flex items-center gap-2"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i>Progress history</div>
+        <canvas id="hc" class="w-full h-24 rounded-2xl bg-white/60 border border-black/10"></canvas>
+        <div class="flex items-center justify-between mt-2"><span id="hs" class="text-xs mut"></span><button id="hClr" class="text-xs mut underline">Clear</button></div></div>
+      <button id="shBtn" class="btn pri w-full mt-5"><i data-lucide="image" class="w-4 h-4"></i>Save my result card</button>
+    </section>
+
+    <!-- BENCHMARK LAB -->
+    <section class="glass flat p-6 sm:p-8 lg:col-span-12 fade" id="lab">
+      <div class="lbl flex items-center gap-2 mb-2"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>Benchmark lab</div>
+      <h2 class="disp text-2xl sm:text-3xl font-bold mb-2">How will your PC run today’s biggest games?</h2>
+      <p class="text-sm mut max-w-3xl leading-relaxed">Pick your parts and settings, then run the benchmark. FPS numbers are <b class="ink">estimates</b> built from each game’s demands and typical hardware performance, so real results can differ by about 15–20%. The GPU stress test below is a <b class="ink">real measurement</b> of your graphics card.</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3 mt-6">
+        <label class="lg:col-span-2"><span class="lbl">Graphics card</span><select id="lg" class="sel mt-1"></select><span id="lgh" class="text-[11px] mut block mt-1"></span></label>
+        <label class="lg:col-span-2"><span class="lbl">Processor</span><select id="lc" class="sel mt-1"></select><span id="lch" class="text-[11px] mut block mt-1"></span></label>
+        <label><span class="lbl">Memory</span><select id="lr" class="sel mt-1"></select></label>
+        <label><span class="lbl">Resolution</span><select id="lres" class="sel mt-1"></select></label>
+        <label><span class="lbl">Quality</span><select id="lq" class="sel mt-1"></select></label>
+        <label><span class="lbl">Upscaler (DLSS/FSR)</span><select id="lu" class="sel mt-1"></select></label>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 mt-5">
+        <button id="bBtn" class="btn pri"><i data-lucide="play" class="w-4 h-4"></i>Run benchmark</button>
+        <button id="stBtn" class="btn"><i data-lucide="flame" class="w-4 h-4"></i>Run real GPU stress test (3s)</button>
+        <span id="stRes" class="text-xs mut"></span>
+      </div>
+      <div class="h-1 rounded-full bg-black/10 mt-4 overflow-hidden"><div id="bProg" class="h-full bg-[#14161a]" style="width:0;transition:width .3s"></div></div>
+      <div class="h-0.5 mt-1 overflow-hidden"><div id="stBar" class="h-full bg-[#9aa3ae]" style="width:0"></div></div>
+      <div id="sum" class="grid md:grid-cols-3 gap-3 mt-5 hidden">
+        <div class="glass !rounded-2xl p-4"><div class="lbl mb-1">Average across 12 games</div><div id="sumAvg" class="disp text-2xl font-bold"></div></div>
+        <div class="glass !rounded-2xl p-4"><div class="lbl mb-1">Bottleneck</div><div id="sumBn" class="text-sm font-medium"></div></div>
+        <div class="glass !rounded-2xl p-4"><div class="lbl mb-1">Upgrade advisor</div><div id="sumUp" class="text-sm font-medium"></div></div>
+      </div>
+      <div id="games" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6"></div>
+    </section>
+
+    <!-- OPTIMIZER (explained) -->
+    <section class="glass p-6 sm:p-8 lg:col-span-12 fade">
+      <div class="lbl flex items-center gap-2 mb-2"><i data-lucide="gauge" class="w-3.5 h-3.5"></i>FPS optimizer · guided lesson</div>
+      <h2 class="disp text-2xl sm:text-3xl font-bold mb-2">Make your PC game-ready, step by step</h2>
+      <p class="text-sm mut max-w-3xl leading-relaxed">Your PC runs many small things in the background that quietly cost you frames. This tool prepares one small file that fixes seven of them. Below, each step is explained in plain words, so you know exactly what changes before you run anything. Nothing is hidden and nothing is installed.</p>
+
+      <div class="grid md:grid-cols-3 gap-3 mt-6">
+        <div class="glass !rounded-2xl p-4"><div class="lbl mb-1">Your hardware</div><div id="hw" class="text-sm font-medium leading-snug"></div></div>
+        <div class="glass !rounded-2xl p-4"><div class="lbl mb-1">Is it safe?</div><div class="text-sm leading-snug">Yes. It only changes Windows settings you can change by hand. A restore point is made first, so you can undo everything.</div></div>
+        <div class="glass !rounded-2xl p-4"><div class="lbl mb-1">What you need</div><div class="text-sm leading-snug">Windows 10 or 11, and permission to run as Administrator.</div></div>
+      </div>
+
+      <div id="steps" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"></div>
+
+      <div class="glass !rounded-2xl p-5 mt-6">
+        <div class="lbl mb-3">How to use it · 4 easy steps</div>
+        <ol class="grid sm:grid-cols-4 gap-4 text-sm">
+          <li class="flex gap-3"><span class="num shrink-0">1</span><span>Press <b>Download script</b> below.</span></li>
+          <li class="flex gap-3"><span class="num shrink-0">2</span><span>Find the file, <b>right-click</b> it.</span></li>
+          <li class="flex gap-3"><span class="num shrink-0">3</span><span>Choose <b>Run as administrator</b> and wait for “Done”.</span></li>
+          <li class="flex gap-3"><span class="num shrink-0">4</span><span><b>Restart</b> your PC so every change applies.</span></li>
+        </ol>
+        <div class="flex flex-wrap gap-2 mt-5">
+          <button class="btn pri" id="dl"><i data-lucide="download" class="w-4 h-4"></i>Download script (.bat)</button>
+          <button class="btn" id="cp"><i data-lucide="copy" class="w-4 h-4"></i>Copy script</button>
+        </div>
+        <details class="mt-4"><summary class="text-xs mut inline-flex items-center gap-1"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>Advanced: view the raw file</summary>
+          <pre id="bat" class="max-h-52 overflow-auto rounded-2xl bg-white/70 border border-black/10 p-4 mt-3"></pre></details>
+      </div>
+    </section>
+  </div>
+  <section class="glass flat p-6 sm:p-8 mt-5 fade" id="tools">
+  <div class="lbl flex items-center gap-2 mb-2"><i data-lucide="wrench" class="w-3.5 h-3.5"></i>Gamer toolbox</div>
+  <h2 class="disp text-2xl sm:text-3xl font-bold mb-2">Free tools anyone can use</h2>
+  <p class="text-sm mut max-w-3xl leading-relaxed">Four quick checks for your connection, clicking speed, screen and eyes. Shortcuts: <b class="ink">1</b> flick drill, <b class="ink">2</b> reflex test, <b class="ink">M</b> mute.</p>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+    <div class="glass !rounded-2xl p-5"><div class="lbl mb-2">Ping &amp; jitter</div><div class="disp text-4xl font-bold"><span id="pgv">--</span><small class="text-xs mut"> ms</small></div><p id="pgj" class="text-xs mut mt-2 min-h-[2.5rem]">Round trip to a nearby Cloudflare server. A rough guide to your connection.</p><button id="pgB" class="btn mt-3 w-full">Test connection</button></div>
+    <div class="glass !rounded-2xl p-5"><div class="lbl mb-2">Click speed · 5 s</div><div id="cpad" class="h-24 rounded-2xl border border-dashed border-black/20 bg-white/50 grid place-items-center select-none cursor-pointer touch-none"><div id="cpv" class="disp text-4xl font-bold">0</div></div><p id="cpn" class="text-xs mut mt-2">Click the pad to start the timer.</p></div>
+    <div class="glass !rounded-2xl p-5"><div class="lbl mb-2">Dead pixel test</div><p class="text-sm mut leading-relaxed">Fills your screen with black, white, red, green and blue to reveal stuck pixels and backlight bleed. Click to change colour, press Esc to exit.</p><button id="pxB" class="btn mt-3 w-full">Start full-screen test</button></div>
+    <div class="glass !rounded-2xl p-5"><div class="lbl mb-2">Eye-break timer</div><div id="ebT" class="disp text-4xl font-bold">20:00</div><p id="ebS" class="text-xs mut mt-2 min-h-[2.5rem]">Every 20 minutes, look 20 feet away for 20 seconds.</p><button id="ebB" class="btn mt-3 w-full">Start timer</button></div>
+  </div>
+</section>
+<div id="px" style="display:none" class="fixed inset-0 z-40 cursor-pointer"></div>
+<footer class="mt-12 mb-4 text-center"><div class="sigbig disp">Made by Zaaym</div><div class="lbl mt-3 opacity-70">AIMROX · values measured in your browser are estimates</div></footer>
+</main>
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-6 glass !rounded-full px-5 py-2 text-sm opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+<script src="script.js"></script>
+<script src="lab.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>
